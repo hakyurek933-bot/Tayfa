@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Oyunlar — Tayfa</title>
+<meta name="description" content="Tayfa'da oynanan üç mini oyun: Emoji Çöz, Hafıza Kartları ve Kelime Avı. Kayıt, skor tablosu, indirme yok." />
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>" />
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="logo">👋</span> Tayfa</a>
+    <ul>
+      <li><a href="index.html#nasil">Nasıl çalışır</a></li>
+      <li><a href="kaydir.html">Kaydır</a></li>
+      <li><a href="tanisma.html">Tanışma</a></li>
+      <li><a href="oyunlar.html">Oyunlar</a></li>
+      <li><a href="sesli.html">Sesli</a></li>
+      <li><a href="roller.html">Roller</a></li>
+      <li><a href="gizlilik.html">Gizlilik</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="doc">
+  <div class="wrap">
+    <h1>Oyunlar</h1>
+    <p class="meta">Üç mini oyun — kayıt yok, skor gönderimi yok, dosya indirmesi yok. Her şey bu sayfada çalışıyor.</p>
+
+    <div class="note">
+      Oyunlar uygulama içinde <strong>arkadaşlarınla oynanır</strong>: sonuç paylaşılır,
+      kazanan rozet alır. Bu sayfadaki sürüm demo amaçlıdır, hiçbir veri gönderilmez.
+    </div>
+
+    <div class="game-tabs">
+      <button class="game-tab active" data-g="emoji" type="button">😄 Emoji Çöz</button>
+      <button class="game-tab" data-g="memory" type="button">🃏 Hafıza Kartları</button>
+      <button class="game-tab" data-g="word" type="button">🔍 Kelime Avı</button>
+    </div>
+
+    <!-- EMOJI -->
+    <div class="panel" id="p-emoji">
+      <h3>Emoji Çöz</h3>
+      <p class="hint">Emoji kombinasyonu neyi anlatıyor? 8 tur, en az 5 doğru hedefle.</p>
+      <div class="score-bar">
+        <span>Tur: <b id="e-round">1</b>/8</span>
+        <span>Doğru: <b id="e-score">0</b></span>
+        <span>Seri: <b id="e-streak">0</b></span>
+      </div>
+      <div class="big-emoji" id="e-emoji">🎮</div>
+      <div class="choices" id="e-choices"></div>
+      <div id="e-result" class="hint" style="margin-top:14px"></div>
+      <div style="margin-top:16px">
+        <button class="btn btn-primary" id="e-restart" type="button" style="border:0;cursor:pointer;font-family:inherit">Yeniden başlat</button>
+      </div>
+    </div>
+
+    <!-- MEMORY -->
+    <div class="panel" id="p-memory" style="display:none">
+      <h3>Hafıza Kartları</h3>
+      <p class="hint">Aynı iki emojiyi eşleştir. 8 çift, 16 kart. Hamle sayısını ne kadar düşük tutabilirsin?</p>
+      <div class="score-bar">
+        <span>Hamle: <b id="m-moves">0</b></span>
+        <span>Eşleşen: <b id="m-pairs">0</b>/8</span>
+        <span>Süre: <b id="m-time">0</b> sn</span>
+      </div>
+      <div class="memory" id="m-board"></div>
+      <div id="m-result" class="hint" style="margin-top:16px;text-align:center"></div>
+      <div style="margin-top:16px;text-align:center">
+        <button class="btn btn-primary" id="m-restart" type="button" style="border:0;cursor:pointer;font-family:inherit">Karıştır</button>
+      </div>
+    </div>
+
+    <!-- WORD -->
+    <div class="panel" id="p-word" style="display:none">
+      <h3>Kelime Avı</h3>
+      <p class="hint">Izgarada gizli 5 harfli kelimeyi bul. Harfleri sırayla tıkla; yanlış harf seriyi sıfırlar.</p>
+      <div class="score-bar">
+        <span>Deneme: <b id="w-try">0</b></span>
+        <span>Süre: <b id="w-time">0</b> sn</span>
+        <span>Doğru: <b id="w-ok">0</b></span>
+      </div>
+      <div class="word-slot" id="w-slot">_ _ _ _ _</div>
+      <div class="grid-words" id="w-grid"></div>
+      <div id="w-result" class="hint" style="text-align:center"></div>
+      <div style="margin-top:16px;text-align:center">
+        <button class="btn btn-primary" id="w-restart" type="button" style="border:0;cursor:pointer;font-family:inherit">Yeni ızgara</button>
+      </div>
+    </div>
+
+    <h2 style="margin-top:44px">Uygulamada oyun oynama nasıl?</h2>
+    <div class="meet-grid">
+      <div class="meet-card">
+        <span class="emoji">🎯</span>
+        <h3>Oda içinde oyun</h3>
+        <p>Oyun odasında oyun başlatılır, davet tüm üyeye gider. Skor odaya yazılır, herkes görür.</p>
+      </div>
+      <div class="meet-card">
+        <span class="emoji">🏆</span>
+        <h3>Rozet kazandırır</h3>
+        <p>Oyun Ustası rozeti oyun odasındaki etkinlikten gelir. Skor tablosu haftalık sıfırlanır.</p>
+      </div>
+      <div class="meet-card">
+        <span class="emoji">🛡️</span>
+        <h3>Reklamsız ve eşitsiz değil</h3>
+        <p>Oyunda satın alma, güç-ups, hızlandırıcı yok. Herkes aynı kurallarla oynar.</p>
+      </div>
+      <div class="meet-card">
+        <span class="emoji">🔇</span>
+        <h3>Sesli oyun yok</h3>
+        <p>Oyunlar metin ve dokunuş üzerinden oynanır. Mikrofon yalnızca sesli sohbet için ayrıdır.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Tayfa © 2026</span>
+    <span>
+      <a href="index.html">Ana sayfa</a>
+      <a href="kaydir.html">Kaydır</a>
+      <a href="tanisma.html">Tanışma</a>
+      <a href="roller.html">Roller</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+/* ---------------- tabs ---------------- */
+const tabs = document.querySelectorAll(".game-tab");
+const panels = { emoji: "p-emoji", memory: "p-memory", word: "p-word" };
+tabs.forEach((t) => t.addEventListener("click", () => {
+  tabs.forEach((x) => x.classList.remove("active"));
+  t.classList.add("active");
+  Object.entries(panels).forEach(([k, id]) => {
+    document.getElementById(id).style.display = k === t.dataset.g ? "" : "none";
+  });
+  if (t.dataset.g === "memory") startMemory();
+  if (t.dataset.g === "word") startWord();
+}));
+
+/* ---------------- emoji quiz ---------------- */
+const QUIZ = [
+  { e: "⚽🏠", a: "Evde maç izlemek", o: ["Evde maç izlemek", "Okula gitmek", "Yemek yapmak", "Uyumak"] },
+  { e: "🎧🌧️", a: "Yağmurda müzik", o: ["Yağmurda müzik", "Bisiklet sürmek", "Kitap okumak", "Koşmak"] },
+  { e: "📚☕", a: "Kitapla çay molası", o: ["Kitapla çay molası", "Sınav stresi", "Spor salonu", "Alışveriş"] },
+  { e: "🚀🌙", a: "Ay'a yolculuk", o: ["Ay'a yolculuk", "Piknik", "Deniz kenarı", "Kar tatili"] },
+  { e: "🎨✏️", a: "Karalama defteri", o: ["Karalama defteri", "Matematik defteri", "Alışveriş listesi", "Yol tarifi"] },
+  { e: "🎮🏆", a: "Turnuva şampiyonu", o: ["Turnuva şampiyonu", "Okul birincisi", "Yarışma jürisi", "Hakem"] },
+  { e: "🐱🍞", a: "Kediyi beslemek", o: ["Kediyi beslemek", "Ekmek pişirmek", "Kuş gözlemek", "Balık tutmak"] },
+  { e: "🎬🍿", a: "Film gecesi", o: ["Film gecesi", "Sinema sırası", "Piknik sepeti", "Doğa yürüyüşü"] },
+  { e: "🔭✨", a: "Yıldız gözlemi", o: ["Yıldız gözlemi", "Saat tamiri", "Balık tutmak", "Harita çizmek"] },
+  { e: "♟️🧠", a: "Satranç maçı", o: ["Satranç maçı", "Bisiklet yarışı", "Yüzme", "Koşu"] },
+  { e: "🎹🎵", a: "Piyano çalışması", o: ["Piyano çalışması", "Ders çalışmak", "Oda toplamak", "Yemek yapmak"] },
+  { e: "🧦❄️", a: "Kışın battaniye", o: ["Kışın battaniye", "Yaz tatili", "Bahçe sulama", "Piknik"] }
+];
+
+let eIndex = 0, eScore = 0, eStreak = 0, eOrder = [];
+
+function shuffle(a) { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; }
+
+function startEmoji() {
+  eIndex = 0; eScore = 0; eStreak = 0;
+  eOrder = shuffle(QUIZ).slice(0, 8);
+  document.getElementById("e-result").textContent = "";
+  renderEmoji();
+}
+
+function renderEmoji() {
+  const q = eOrder[eIndex];
+  document.getElementById("e-round").textContent = String(eIndex + 1);
+  document.getElementById("e-score").textContent = String(eScore);
+  document.getElementById("e-streak").textContent = String(eStreak);
+  document.getElementById("e-emoji").textContent = q.e;
+  const box = document.getElementById("e-choices");
+  box.innerHTML = "";
+  shuffle(q.o).forEach((opt) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "choice";
+    b.textContent = opt;
+    b.addEventListener("click", () => answerEmoji(b, opt === q.a));
+    box.appendChild(b);
+  });
+}
+
+function answerEmoji(btn, ok) {
+  document.querySelectorAll("#e-choices .choice").forEach((c) => (c.disabled = true));
+  if (ok) { eScore++; eStreak++; btn.classList.add("right"); }
+  else { eStreak = 0; btn.classList.add("wrong"); }
+
+  setTimeout(() => {
+    eIndex++;
+    if (eIndex >= eOrder.length) {
+      const pass = eScore >= 5;
+      document.getElementById("e-result").innerHTML =
+        `<strong>${eScore}/8 doğru</strong> — ${pass ? "Oyun Ustası rozetine bir adım daha." : "Tekrar dene, seriyi koru."}`;
+      document.getElementById("e-emoji").textContent = pass ? "🏆" : "🔁";
+      document.getElementById("e-choices").innerHTML = "";
+      return;
+    }
+    renderEmoji();
+  }, 620);
+}
+
+document.getElementById("e-restart").addEventListener("click", startEmoji);
+
+/* ---------------- memory ---------------- */
+const MEM = ["🎮","🎧","📚","🎨","🚀","♟️","🎬","🐾"];
+let mFirst = null, mLock = false, mMoves = 0, mPairs = 0, mTimer = null, mStart = 0;
+
+function startMemory() {
+  clearInterval(mTimer);
+  mFirst = null; mLock = false; mMoves = 0; mPairs = 0;
+  document.getElementById("m-result").textContent = "";
+  const deck = shuffle(MEM.concat(MEM));
+  const board = document.getElementById("m-board");
+  board.innerHTML = "";
+  deck.forEach((em) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "mcard";
+    b.textContent = em;
+    b.dataset.em = em;
+    b.addEventListener("click", () => flip(b));
+    board.appendChild(b);
+  });
+  document.getElementById("m-moves").textContent = "0";
+  document.getElementById("m-pairs").textContent = "0";
+  document.getElementById("m-time").textContent = "0";
+  mStart = Date.now();
+  mTimer = setInterval(() => {
+    document.getElementById("m-time").textContent = String(Math.floor((Date.now() - mStart) / 1000));
+  }, 1000);
+}
+
+function flip(card) {
+  if (mLock || card.classList.contains("flipped") || card.classList.contains("done")) return;
+  card.classList.add("flipped");
+
+  if (!mFirst) { mFirst = card; return; }
+
+  mMoves++;
+  document.getElementById("m-moves").textContent = String(mMoves);
+  const a = mFirst, b = card;
+  mFirst = null;
+
+  if (a.dataset.em === b.dataset.em) {
+    a.classList.add("done"); b.classList.add("done");
+    a.classList.remove("flipped"); b.classList.remove("flipped");
+    mPairs++;
+    document.getElementById("m-pairs").textContent = String(mPairs);
+    if (mPairs === 8) {
+      clearInterval(mTimer);
+      const secs = Math.floor((Date.now() - mStart) / 1000);
+      const rating = mMoves <= 16 ? "Kusursuz hafıza — Kaşif rozetine yakın." :
+                     mMoves <= 22 ? "İyi iş, seri yakaladın." : "Bir tur daha, elin ısınacak.";
+      document.getElementById("m-result").innerHTML =
+        `<strong>${mMoves} hamle · ${secs} saniye</strong> — ${rating}`;
+    }
+  } else {
+    mLock = true;
+    setTimeout(() => {
+      a.classList.remove("flipped"); b.classList.remove("flipped");
+      mLock = false;
+    }, 750);
+  }
+}
+
+document.getElementById("m-restart").addEventListener("click", startMemory);
+
+/* ---------------- word hunt ---------------- */
+const WORDS = ["OYUN", "KITAP", "MÜZİK", "SATRANC", "ÇİZİM", "KODLU", "UZAY", "YILDIZ", "PATİLİ", "KÜTÜP"];
+let wTarget = "", wPos = [], wFound = 0, wTry = 0, wStart = 0, wTimer = null;
+
+function startWord() {
+  clearInterval(wTimer);
+  wTarget = WORDS[Math.floor(Math.random() * WORDS.length)];
+  wFound = 0; wTry = 0;
+  document.getElementById("w-result").textContent = "";
+
+  const size = 6;
+  const grid = Array.from({ length: size * size }, () => randomLetter());
+  const dir = Math.random() < 0.5 ? 0 : 1; // 0 = satır, 1 = sütun
+  const row = Math.floor(Math.random() * (size - (dir === 0 ? wTarget.length : 1)));
+  const col = Math.floor(Math.random() * (size - (dir === 1 ? wTarget.length : 1)));
+  wPos = [];
+  for (let i = 0; i < wTarget.length; i++) {
+    const r = dir === 0 ? row : row + i;
+    const c = dir === 0 ? col + i : col;
+    grid[r * size + c] = wTarget[i];
+    wPos.push(r * size + c);
+  }
+
+  const g = document.getElementById("w-grid");
+  g.innerHTML = "";
+  grid.forEach((ch, idx) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "gcell";
+    b.textContent = ch;
+    b.dataset.idx = String(idx);
+    b.addEventListener("click", () => pickWord(b, idx));
+    g.appendChild(b);
+  });
+
+  document.getElementById("w-slot").textContent = Array.from(wTarget).map(() => "_").join(" ");
+  document.getElementById("w-try").textContent = "0";
+  document.getElementById("w-ok").textContent = "0";
+  wStart = Date.now();
+  wTimer = setInterval(() => {
+    document.getElementById("w-time").textContent = String(Math.floor((Date.now() - wStart) / 1000));
+  }, 1000);
+}
+
+function randomLetter() {
+  const tr = "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ";
+  return tr[Math.floor(Math.random() * tr.length)];
+}
+
+function pickWord(btn, idx) {
+  if (btn.classList.contains("hit")) return;
+  const ok = wPos[wFound] === idx;
+  wTry++;
+  document.getElementById("w-try").textContent = String(wTry);
+
+  if (ok) {
+    btn.classList.add("hit");
+    wFound++;
+    document.getElementById("w-ok").textContent = String(wFound);
+    const slot = document.getElementById("w-slot");
+    const chars = Array.from(wTarget);
+    slot.textContent = chars.map((c, i) => (i < wFound ? c : "_")).join(" ");
+    if (wFound === wTarget.length) {
+      clearInterval(wTimer);
+      const secs = Math.floor((Date.now() - wStart) / 1000);
+      document.getElementById("w-result").innerHTML =
+        `<strong>“${wTarget}” bulundu!</strong> ${wTry} deneme · ${secs} saniye — Kütüphaneci işi sabır.`;
+    }
+  } else {
+    btn.classList.add("miss");
+    setTimeout(() => btn.classList.remove("miss"), 380);
+  }
+}
+
+document.getElementById("w-restart").addEventListener("click", startWord);
+
+startEmoji();
+</script>
+
+</body>
+</html>

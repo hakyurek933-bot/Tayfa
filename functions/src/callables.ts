@@ -229,16 +229,18 @@ export const getMatchSuggestions = onCall({ region: REGION, cors: true }, async 
     .limit(120)
     .get();
 
-  // Engellenenler ve mevcut arkadaşlar
-  const [blockedSnap, friendsSnap, pendingSnap] = await Promise.all([
+  // Engellenenler, mevcut arkadaşlar ve daha önce kaydırılanlar
+  const [blockedSnap, friendsSnap, pendingSnap, swipedSnap] = await Promise.all([
     db().collection('users').doc(uid).collection('blocked').get(),
     db().collection('users').doc(uid).collection('friends').get(),
     db().collection('friendRequests').where('fromUid', '==', uid).where('status', '==', 'pending').get(),
+    db().collection('users').doc(uid).collection('swiped').get(),
   ]);
   const blocked = new Set(blockedSnap.docs.map((d) => d.id));
   const known = new Set([
     ...friendsSnap.docs.map((d) => d.id),
     ...pendingSnap.docs.map((d) => d.data().toUid as string),
+    ...swipedSnap.docs.map((d) => d.id),
   ]);
 
   const results = snap.docs

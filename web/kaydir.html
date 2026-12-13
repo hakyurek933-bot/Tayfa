@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kaydır & Tanış — Tayfa</title>
+<meta name="description" content="Tayfa'da kaydırarak arkadaş bulma: ±1 yaş ve ortak ilgi alanı şartıyla. Canlı demo." />
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👋</text></svg>" />
+<style>
+  .deck-wrap {
+    max-width: 430px;
+    margin: 0 auto;
+    padding: 0 16px 60px;
+  }
+
+  .deck-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 4px 12px;
+  }
+
+  .deck-head h1 { font-size: 21px; font-weight: 900; letter-spacing: -.6px; }
+  .deck-head p { font-size: 12px; color: var(--muted); }
+
+  .counters { display: flex; gap: 8px; }
+  .counters span {
+    background: #fff;
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--muted);
+    box-shadow: 0 3px 10px rgba(0,0,0,.05);
+  }
+  .counters b { color: var(--primary); }
+
+  .filters {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding: 4px 0 14px;
+    scrollbar-width: none;
+  }
+  .filters::-webkit-scrollbar { display: none; }
+
+  .filters button {
+    flex: none;
+    border: 1px solid rgba(108,99,255,.2);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .15s ease;
+  }
+  .filters button.on {
+    background: linear-gradient(100deg,#6c63ff,#a855f7);
+    color: #fff;
+    border-color: transparent;
+  }
+
+  .deck {
+    position: relative;
+    height: 470px;
+    perspective: 1200px;
+    touch-action: none;
+  }
+
+  .card {
+    position: absolute;
+    inset: 0;
+    border-radius: 26px;
+    background: #fff;
+    box-shadow: 0 18px 44px rgba(27,27,47,.16);
+    border: 1px solid rgba(0,0,0,.05);
+    overflow: hidden;
+    will-change: transform;
+    user-select: none;
+  }
+
+  .card .top {
+    height: 55%;
+    display: grid;
+    place-items: center;
+    font-size: 96px;
+    position: relative;
+  }
+
+  .card .badge-age {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: rgba(255,255,255,.9);
+    backdrop-filter: blur(6px);
+    border-radius: 12px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--ink);
+  }
+
+  .card .body { padding: 16px 20px 20px; }
+
+  .card h2 { font-size: 20px; font-weight: 900; letter-spacing: -.5px; }
+
+  .card .meta {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+    font-weight: 600;
+  }
+
+  .card .bio {
+    font-size: 13px;
+    color: #3c3c50;
+    line-height: 1.5;
+    margin-top: 10px;
+    height: 58px;
+    overflow: hidden;
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+
+  .chips span {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: var(--cloud);
+    color: #4a4a60;
+  }
+
+  .chips span.shared {
+    background: rgba(108,99,255,.12);
+    color: #5a51e8;
+  }
+
+  .stamp {
+    position: absolute;
+    top: 34px;
+    padding: 8px 16px;
+    border-radius: 12px;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    border: 3px solid;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .stamp.like { left: 22px; color: #2ed9a5; border-color: #2ed9a5; transform: rotate(-16deg); }
+  .stamp.nope { right: 22px; color: #ff5774; border-color: #ff5774; transform: rotate(16deg); }
+
+  .actions {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 22px;
+  }
+
+  .act {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 0;
+    background: #fff;
+    box-shadow: 0 8px 22px rgba(27,27,47,.14);
+    font-size: 24px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: transform .14s ease, box-shadow .14s ease;
+    font-family: inherit;
+  }
+
+  .act:hover { transform: translateY(-3px) scale(1.04); }
+  .act:active { transform: scale(.94); }
+  .act.nope { color: #ff5774; }
+  .act.like { color: #2ed9a5; }
+  .act.undo { color: var(--muted); width: 48px; height: 48px; font-size: 18px; align-self: center; }
+
+  .hint {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 16px;
+  }
+
+  .match {
+    position: fixed;
+    inset: 0;
+    background: rgba(27,27,47,.82);
+    backdrop-filter: blur(8px);
+    display: none;
+    place-items: center;
+    z-index: 200;
+    padding: 24px;
+  }
+  .match.on { display: grid; }
+
+  .match-card {
+    background: #fff;
+    border-radius: 26px;
+    padding: 30px 26px;
+    text-align: center;
+    max-width: 340px;
+    animation: rise .28s ease;
+  }
+
+  @keyframes rise {
+    from { transform: translateY(14px) scale(.97); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+
+  .match-card .face { font-size: 62px; }
+  .match-card h2 { font-size: 22px; font-weight: 900; margin-top: 8px; letter-spacing: -.6px; }
+  .match-card p { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.55; }
+  .match-card button {
+    margin-top: 18px;
+    width: 100%;
+    border: 0;
+    border-radius: 14px;
+    padding: 14px;
+    background: linear-gradient(100deg,#6c63ff,#a855f7);
+    color: #fff;
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .empty {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    background: #fff;
+    border-radius: 26px;
+    padding: 30px;
+    box-shadow: 0 18px 44px rgba(27,27,47,.1);
+  }
+
+  .empty p { font-size: 13px; color: var(--muted); margin-top: 8px; }
+
+  .empty button {
+    margin-top: 16px;
+    border: 0;
+    border-radius: 13px;
+    padding: 12px 20px;
+    background: var(--ink);
+    color: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .grow { animation: grow .4s ease; }
+  @keyframes grow { from { transform: scale(.6); } to { transform: scale(1); } }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="logo">👋</span> Tayfa</a>
+    <ul>
+      <li><a href="index.html#nasil">Nasıl çalışır</a></li>
+      <li><a href="kaydir.html">Kaydır</a></li>
+      <li><a href="tanisma.html">Tanışma</a></li>
+      <li><a href="oyunlar.html">Oyunlar</a></li>
+      <li><a href="sesli.html">Sesli</a></li>
+      <li><a href="roller.html">Roller</a></li>
+      <li><a href="gizlilik.html">Gizlilik</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="deck-wrap">
+  <div class="deck-head">
+    <div>
+      <h1>Kaydır &amp; tanış</h1>
+      <p>±1 yaş • ortak ilgi alanı • demo</p>
+    </div>
+    <div class="counters">
+      <span>⭐ <b id="cLike">0</b></span>
+      <span>✕ <b id="cPass">0</b></span>
+    </div>
+  </div>
+
+  <div class="filters" id="filters"></div>
+
+  <div class="deck" id="deck"></div>
+
+  <div class="actions">
+    <button class="act undo" id="undo" title="Geri al">↩</button>
+    <button class="act nope" id="nope" title="Geç">✕</button>
+    <button class="act like" id="like" title="Arkadaşlık isteği">⭐</button>
+  </div>
+
+  <p class="hint">Kartı sürükle ya da butonları kullan. Demo — hiçbir veri gönderilmiyor.</p>
+</div>
+
+<div class="match" id="match">
+  <div class="match-card">
+    <div class="face" id="matchFace">🦊</div>
+    <h2>Karşılıklı istek!</h2>
+    <p id="matchText">Birlikte oyun oynamak isteyen biri var.</p>
+    <p style="font-size:12px;margin-top:10px">
+      Gerçek uygulamada burada arkadaşlık isteği ebeveyn onayına düşer.
+      İki ebeveyn de izin verirse birebir sohbet açılır.
+    </p>
+    <button onclick="closeMatch()">Devam et</button>
+  </div>
+</div>
+
+<div class="wrap" style="margin-top:34px">
+  <div class="grid">
+    <div class="card"><span class="emoji">🎮</span><h3>Oyunlar</h3><p>XOX, bilgi yarışı ve kelime zinciri — rozet kazanmanın en hızlı yolu.</p></div>
+    <div class="card"><span class="emoji">🎙️</span><h3>Sesli oda</h3><p>Yalnızca arkadaşlar arasında, iki ebeveyn de açtıysa. Kayıt alınmaz.</p></div>
+    <div class="card"><span class="emoji">🛡️</span><h3>Kaydırma güvenli</h3><p>Ortak ilgi alanı yoksa kart hiç çıkmaz. İstek pasif kalır, ebeveyn görür.</p></div>
+  </div>
+</div>
+
+<footer style="margin-top:40px">
+  <div class="wrap">
+    <span>Tayfa © 2026</span>
+    <span>
+      <a href="index.html">Ana sayfa</a>
+      <a href="tanisma.html">Tanışma</a>
+      <a href="roller.html">Roller</a>
+      <a href="gizlilik.html">Gizlilik</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+  const INTERESTS = {
+    oyun: "🎮 Oyun", muzik: "🎧 Müzik", spor: "⚽ Spor", kitap: "📚 Kitap",
+    cizim: "🎨 Çizim", kodlama: "💻 Kodlama", film: "🎬 Film", bilim: "🔬 Bilim",
+    uzay: "🚀 Uzay", anime: "🍥 Anime", satranc: "♟️ Satranç", hayvan: "🐾 Hayvan",
+    doga: "🌿 Doğa", yemek: "🍳 Yemek", dans: "💃 Dans"
+  };
+
+  const PROFILES = [
+    { n: "Gezgin Tilki", a: "🦊", age: 15, i: ["oyun", "kodlama", "satranc"], b: "Küçük oyunlar yazıyorum. Satrançta hızlı maç severim.", g: "#6c63ff", mutual: false },
+    { n: "Mavi Baykuş", a: "🦉", age: 15, i: ["kitap", "bilim", "uzay"], b: "Ayda iki kitap bitiriyorum. Uzay haberlerini kaçırmam.", g: "#3aa7ff", mutual: true },
+    { n: "Pembe Panda", a: "🐼", age: 14, i: ["cizim", "anime", "muzik"], b: "Çizim defterim hep yanımda. Anime önerilerine açığım.", g: "#ff6b9d", mutual: false },
+    { n: "Sessiz Yunus", a: "🐳", age: 16, i: ["muzik", "film", "doga"], b: "Çalma listem 6 saat. Doğa yürüyüşü terapi gibi.", g: "#2ed9a5", mutual: true },
+    { n: "Kodcu Kedi", a: "🐱", age: 16, i: ["kodlama", "oyun", "bilim"], b: "Python ile küçük araçlar yazıyorum. Hata bulmak eğlenceli.", g: "#a855f7", mutual: false },
+    { n: "Kitap Kurdu", a: "🐨", age: 14, i: ["kitap", "cizim", "yemek"], b: "Kütüphanede köşem var. Tarif denemeyi severim.", g: "#ffc542", mutual: false },
+    { n: "Ritim Karga", a: "🐧", age: 15, i: ["muzik", "dans", "spor"], b: "Davul çalıyorum, dans ederken mutluyum.", g: "#ff8d7e", mutual: true },
+    { n: "Gökyüzü Dino", a: "🦖", age: 16, i: ["uzay", "bilim", "film"], b: "Teleskopla Ay'a baktım, hâlâ unutamıyorum.", g: "#5c6580", mutual: false },
+    { n: "Cips Canavarı", a: "🐙", age: 14, i: ["yemek", "oyun", "anime"], b: "Mutfakta deney yapıyorum. Bazen iyi, bazen felaket.", g: "#ff9f43", mutual: false },
+    { n: "Satranç Ustası", a: "🦁", age: 16, i: ["satranc", "kitap", "kodlama"], b: "Açılış teorisi okumak hobim. Bulmaca atarım.", g: "#8a6bff", mutual: true },
+    { n: "Patili Dost", a: "🐝", age: 14, i: ["hayvan", "doga", "spor"], b: "Sokak kedilerine mama veriyorum. Koşuya çıkıyorum.", g: "#46e0b4", mutual: false },
+    { n: "Çizim Perisi", a: "🦄", age: 15, i: ["cizim", "anime", "kitap"], b: "Karakter tasarlıyorum. Renk paleti takıntım var.", g: "#ff7fb2", mutual: true }
+  ];
+
+  const SHARED = ["oyun", "kitap", "muzik", "kodlama", "cizim"];
+  const deckEl = document.getElementById("deck");
+  const filtersEl = document.getElementById("filters");
+  const cLike = document.getElementById("cLike");
+  const cPass = document.getElementById("cPass");
+
+  let pool = PROFILES.slice();
+  let queue = [];
+  let history = [];
+  let likes = 0, passes = 0;
+  let activeFilter = null;
+
+  function buildQueue() {
+    const src = activeFilter ? pool.filter(p => p.i.includes(activeFilter)) : pool;
+    queue = src.slice();
+  }
+
+  function cardEl(p, depth) {
+    const el = document.createElement("div");
+    el.className = "card";
+    el.style.transform = depth === 0 ? "none" : `translateY(${depth * 10}px) scale(${1 - depth * .035})`;
+    el.style.zIndex = String(10 - depth);
+    el.style.opacity = depth > 1 ? "0" : "1";
+
+    const shared = p.i.filter(x => SHARED.includes(x));
+    el.innerHTML = `
+      <div class="top" style="background:linear-gradient(140deg,${p.g}22,${p.g}44)">
+        <span>${p.a}</span>
+        <span class="badge-age">${p.age} yaş</span>
+        <span class="stamp like">ARKADAŞ</span>
+        <span class="stamp nope">GEÇ</span>
+      </div>
+      <div class="body">
+        <h2>${p.n}</h2>
+        <div class="meta">${shared.length} ortak ilgi alanı • ±1 yaş uygun</div>
+        <div class="bio">${p.b}</div>
+        <div class="chips">${p.i.map(i => `<span class="${shared.includes(i) ? "shared" : ""}">${INTERESTS[i] || i}</span>`).join("")}</div>
+      </div>`;
+    return el;
+  }
+
+  function render() {
+    deckEl.innerHTML = "";
+    if (!queue.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.innerHTML = `<div><div style="font-size:48px">🎉</div>
+        <h2 style="font-size:18px;font-weight:900;margin-top:10px">Deste bitti</h2>
+        <p>Yeni kişiler bir sonraki açılışta gelir.<br>Gerçek uygulamada sunucu ±1 yaş ve ortak ilgi şartıyla besler.</p>
+        <button onclick="resetDeck()">Baştan başla</button></div>`;
+      deckEl.appendChild(empty);
+      return;
+    }
+    queue.slice(0, 3).reverse().forEach((p, idx, arr) => {
+      const depth = arr.length - 1 - idx;
+      deckEl.appendChild(cardEl(p, depth));
+    });
+    attachDrag();
+  }
+
+  function attachDrag() {
+    const card = [...deckEl.querySelectorAll(".card")].find(c => c.style.zIndex === "10");
+    if (!card) return;
+    const like = card.querySelector(".stamp.like");
+    const nope = card.querySelector(".stamp.nope");
+    let startX = 0, startY = 0, dx = 0, dy = 0, dragging = false;
+
+    card.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      startX = e.clientX; startY = e.clientY;
+      card.setPointerCapture(e.pointerId);
+      card.style.transition = "none";
+    });
+
+    card.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      dx = e.clientX - startX;
+      dy = e.clientY - startY;
+      const rot = dx / 16;
+      card.style.transform = `translate(${dx}px, ${dy * .4}px) rotate(${rot}deg)`;
+      const k = Math.min(Math.abs(dx) / 110, 1);
+      like.style.opacity = dx > 20 ? k : 0;
+      nope.style.opacity = dx < -20 ? k : 0;
+    });
+
+    const end = () => {
+      if (!dragging) return;
+      dragging = false;
+      card.style.transition = "transform .3s ease, opacity .3s ease";
+      if (Math.abs(dx) > 105) {
+        fly(card, dx > 0, next => {});
+      } else {
+        card.style.transform = "none";
+        like.style.opacity = 0;
+        nope.style.opacity = 0;
+      }
+      dx = 0; dy = 0;
+    };
+
+    card.addEventListener("pointerup", end);
+    card.addEventListener("pointercancel", end);
+  }
+
+  function fly(card, liked, done) {
+    const p = queue[0];
+    card.style.transform = `translate(${liked ? 640 : -640}px, 40px) rotate(${liked ? 24 : -24}deg)`;
+    card.style.opacity = "0";
+    exclaim(p, liked, done);
+  }
+
+  function exclaim(p, liked, done) {
+    history.push({ p, liked });
+    queue.shift();
+    if (liked) {
+      likes++; cLike.textContent = likes;
+      if (p.mutual) {
+        setTimeout(() => {
+          document.getElementById("matchFace").textContent = p.a;
+          document.getElementById("matchText").textContent =
+            `${p.n} (${p.age}) de seninle arkadaş olmak istiyor.`;
+          document.getElementById("match").classList.add("on");
+        }, 260);
+      }
+    } else {
+      passes++; cPass.textContent = passes;
+    }
+    setTimeout(render, 220);
+    if (done) done();
+  }
+
+  function decide(liked) {
+    const card = [...deckEl.querySelectorAll(".card")].find(c => c.style.zIndex === "10");
+    if (!card) return;
+    card.style.transition = "transform .3s ease, opacity .3s ease";
+    const stamp = card.querySelector(liked ? ".stamp.like" : ".stamp.nope");
+    stamp.style.opacity = 1;
+    fly(card, liked);
+  }
+
+  function resetDeck() {
+    buildQueue(); render();
+  }
+
+  document.getElementById("like").addEventListener("click", () => decide(true));
+  document.getElementById("nope").addEventListener("click", () => decide(false));
+
+  document.getElementById("undo").addEventListener("click", () => {
+    const last = history.pop();
+    if (!last) return;
+    queue.unshift(last.p);
+    if (last.liked) { likes = Math.max(0, likes - 1); cLike.textContent = likes; }
+    else { passes = Math.max(0, passes - 1); cPass.textContent = passes; }
+    render();
+  });
+
+  function closeMatch() {
+    document.getElementById("match").classList.remove("on");
+  }
+
+  document.getElementById("match").addEventListener("click", (e) => {
+    if (e.target.id === "match") closeMatch();
+  });
+
+  // filtre pilleri
+  Object.entries(INTERESTS).slice(0, 10).forEach(([key, label]) => {
+    const b = document.createElement("button");
+    b.textContent = label;
+    b.addEventListener("click", () => {
+      const on = b.classList.contains("on");
+      document.querySelectorAll(".filters button").forEach(x => x.classList.remove("on"));
+      activeFilter = on ? null : key;
+      if (!on) b.classList.add("on");
+      buildQueue(); render();
+    });
+    filtersEl.appendChild(b);
+  });
+
+  buildQueue();
+  render();
+</script>
+
+</body>
+</html>

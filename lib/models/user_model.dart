@@ -90,6 +90,7 @@ class ParentControls {
   final int quietEnd; // 700
   final bool requireFriendApproval;
   final bool allowDirectMessages;
+  final bool allowVoiceCalls;
   final bool frozen;
   final int todayMinutes;
 
@@ -100,6 +101,7 @@ class ParentControls {
     this.quietEnd = 700,
     this.requireFriendApproval = true,
     this.allowDirectMessages = false,
+    this.allowVoiceCalls = false,
     this.frozen = false,
     this.todayMinutes = 0,
   });
@@ -113,6 +115,7 @@ class ParentControls {
       quietEnd: (d['quietEnd'] as num?)?.toInt() ?? 700,
       requireFriendApproval: d['requireFriendApproval'] != false,
       allowDirectMessages: d['allowDirectMessages'] == true,
+      allowVoiceCalls: d['allowVoiceCalls'] == true,
       frozen: d['frozen'] == true,
       todayMinutes: (d['todayMinutes'] as num?)?.toInt() ?? 0,
     );
