@@ -1,0 +1,10 @@
+// Tayfa'da medya YOK. Depolama tamamen kapalı.
+// Fotoğraf/video/dosya yükleme hiçbir koşulda kabul edilmez.
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

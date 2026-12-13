@@ -1,0 +1,307 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ============================================================
+    // YARDIMCILAR
+    // ============================================================
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function email() { return request.auth.token.email; }
+
+    function myData() {
+      return get(/databases/$(database)/documents/users/$(uid())).data;
+    }
+    function userData(id) {
+      return get(/databases/$(database)/documents/users/$(id)).data;
+    }
+
+    function isTeen()   { return signedIn() && myData().role == 'teen'; }
+    function isParent() { return signedIn() && myData().role == 'parent'; }
+    function isMod()    { return signedIn() && myData().role == 'moderator'; }
+
+    // Aktif + ebeveyni onaylamış + dondurulmamış + arşivlenmemiş
+    function isActiveTeen() {
+      return isTeen() && myData().status == 'active' && myData().parentApproved == true;
+    }
+
+    function linkOf(childId) {
+      return get(/databases/$(database)/documents/parentLinks/$(childId)).data;
+    }
+    function isLinkedParent(childId) {
+      return isParent()
+        && exists(/databases/$(database)/documents/parentLinks/$(childId))
+        && linkOf(childId).parentUid == uid()
+        && linkOf(childId).status == 'active';
+    }
+    // Ebeveyn VEYA moderatör
+    function guardianOf(childId) { return isLinkedParent(childId) || isMod(); }
+
+    function isFriend(a, b) {
+      return exists(/databases/$(database)/documents/users/$(a)/friends/$(b));
+    }
+    function mutualFriends(a, b) { return isFriend(a, b) && isFriend(b, a); }
+
+    function chatIsOpen(chatId) {
+      let c = get(/databases/$(database)/documents/chats/$(chatId)).data;
+      return c.type == 'room' || c.dmApproved == true;
+    }
+    function chatMember(chatId) {
+      return uid() in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
+    }
+
+    function controlsOf(childId) {
+      return get(/databases/$(database)/documents/parentControls/$(childId)).data;
+    }
+    function quietNow(childId) {
+      let c = controlsOf(childId);
+      // HHMM tamsayı karşılaştırması — bölme/mod gerektirmez
+      let h = request.time.hours() * 100 + request.time.minutes();
+      return c.quietStart <= c.quietEnd
+        ? (h >= c.quietStart && h < c.quietEnd)
+        : (h >= c.quietStart || h < c.quietEnd);
+    }
+    function withinDailyLimit(childId) {
+      let c = controlsOf(childId);
+      return c.dailyLimitMinutes == 0 || c.todayMinutes < c.dailyLimitMinutes;
+    }
+    function mayChat() {
+      return isActiveTeen()
+        && !controlsOf(uid()).frozen
+        && !quietNow(uid())
+        && withinDailyLimit(uid());
+    }
+
+    // ============================================================
+    // USERS
+    // ============================================================
+    match /users/{userId} {
+      allow read: if signedIn() && (
+        uid() == userId
+        || guardianOf(userId)
+        || (isActiveTeen() && userData(userId).role == 'teen'
+            && userData(userId).status == 'active'
+            && math.abs(userData(userId).age - myData().age) <= 1)
+      );
+
+      // Kayıt: sadece kendi uid'i, rol yalnızca teen/parent, moderatör OLUŞTURULAMAZ
+      allow create: if signedIn()
+        && uid() == userId
+        && request.resource.data.uid == userId
+        && request.resource.data.role in ['teen', 'parent']
+        && request.resource.data.status in ['pending_parent', 'active'];
+
+      // Genç kendi profilini düzenler; kimlik/yaş/rol alanlarına DOKUNAMAZ
+      allow update: if signedIn() && (
+        (uid() == userId
+          && !request.resource.data.diff(resource.data).affectedKeys()
+                .hasAny(['uid','role','status','parentApproved','birthDate','age',
+                         'parentEmail','parentUid','createdAt','moderatorNote'])
+          && request.resource.data.get('nickname', '') is string
+          && request.resource.data.get('nickname', '').size() >= 3
+          && request.resource.data.get('nickname', '').size() <= 20
+          && request.resource.data.get('bio', '').size() <= 160
+          && request.resource.data.get('interests', []).size() <= 8)
+        || isMod());
+      // Ebeveyn yalnızca kontrol alanlarını değiştirebilir
+      allow update: if isLinkedParent(userId)
+        && !request.resource.data.diff(resource.data).affectedKeys()
+              .hasAny(['role','age','birthDate','uid','nickname','avatarId','interests']);
+
+      allow delete: if isMod();
+
+      match /friends/{friendId} {
+        allow read: if signedIn() && (uid() == userId || guardianOf(userId) || isMod());
+        allow create, delete: if false; // sadece Cloud Functions
+      }
+      match /blocked/{blockedId} {
+        allow read: if signedIn() && (uid() == userId || isMod());
+        allow create: if uid() == userId;
+        allow delete: if uid() == userId;
+      }
+    }
+
+    // ============================================================
+    // EBEVEYN BAĞI (tek gerçek kaynak: child -> parent)
+    // ============================================================
+    match /parentLinks/{childId} {
+      allow read: if signedIn() && (
+        uid() == childId
+        || (isParent() && resource.data.parentUid == uid())
+        || isMod());
+      allow create, update, delete: if false; // YALNIZCA Cloud Functions
+    }
+
+    // ============================================================
+    // EBEVEYN ONAY (e-posta linki / kod)
+    // ============================================================
+    match /parentConsents/{consentId} {
+      // Genç kendi onay kaydını görebilir (kodu değil, durumu)
+      allow read: if signedIn() && resource != null && (
+        resource.data.childId == uid()
+        || (isParent() && resource.data.parentEmail == email())
+        || isMod());
+      allow create: if signedIn() && request.resource.data.childId == uid()
+        && request.resource.data.status == 'pending';
+      allow update, delete: if false; // onay yalnızca Cloud Function
+    }
+
+    // ============================================================
+    // EBEVEYN KONTROLLERİ (süre, sessiz saat, izinler)
+    // ============================================================
+    match /parentControls/{childId} {
+      allow read: if signedIn() && (
+        (resource != null && (uid() == childId || isLinkedParent(childId))) || isMod());
+      allow write: if isLinkedParent(childId)
+        && request.resource.data.dailyLimitMinutes is int
+        && request.resource.data.dailyLimitMinutes >= 0
+        && request.resource.data.dailyLimitMinutes <= 480
+        && request.resource.data.quietStart is int
+        && request.resource.data.quietEnd is int
+        && request.resource.data.quietStart >= 0 && request.resource.data.quietStart <= 2359
+        && request.resource.data.quietEnd >= 0 && request.resource.data.quietEnd <= 2359
+        && request.resource.data.allowDirectMessages is bool
+        && request.resource.data.requireFriendApproval is bool;
+      // Not: frozen / todayMinutes / todaySeconds yalnızca Functions yazar.
+      allow write: if isLinkedParent(childId)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['frozen','frozenAt']);
+    }
+
+    // ============================================================
+    // ARKADAŞLIK İSTEKLERİ
+    // ============================================================
+    match /friendRequests/{reqId} {
+      allow read: if signedIn() && (
+        resource.data.fromUid == uid()
+        || resource.data.toUid == uid()
+        || isLinkedParent(resource.data.fromUid)
+        || isLinkedParent(resource.data.toUid)
+        || isMod());
+
+      // Genç yalnızca KENDİ adına istek atar, hedef aktif ve ±1 yaş
+      allow create: if isActiveTeen()
+        && request.resource.data.fromUid == uid()
+        && request.resource.data.toUid != uid()
+        && request.resource.data.status == 'pending'
+        && userData(request.resource.data.toUid).status == 'active'
+        && userData(request.resource.data.toUid).parentApproved == true
+        && math.abs(userData(request.resource.data.toUid).age - myData().age) <= 1;
+
+      // Onaylama: hedef genç VEYA iki ebeveynden biri (ebeveyn ayarı)
+      allow update: if signedIn()
+        && !request.resource.data.diff(resource.data).affectedKeys()
+              .hasAny(['fromUid','toUid','createdAt'])
+        && (resource.data.toUid == uid()
+            || resource.data.fromUid == uid()
+            || isLinkedParent(resource.data.toUid)
+            || isLinkedParent(resource.data.fromUid));
+
+      allow delete: if signedIn() && (resource.data.fromUid == uid() || resource.data.toUid == uid());
+    }
+
+    // ============================================================
+    // SOHBETLER (birebir + oda)
+    // ============================================================
+    match /chats/{chatId} {
+      allow read: if signedIn() && resource != null && (
+        uid() in resource.data.participants || isMod());
+      allow create: if isActiveTeen()
+        && request.auth.uid in request.resource.data.participants
+        && request.resource.data.type == 'dm'
+        && request.resource.data.dmApproved == false
+        && request.resource.data.participants.size() == 2;
+      allow update: if isActiveTeen() && uid() in resource.data.participants
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['lastMessage','lastMessageAt','unread']);
+      allow delete: if isMod();
+
+      match /messages/{messageId} {
+        allow read: if signedIn() && (
+          uid() in get(/databases/$(database)/documents/chats/$(chatId)).data.participants
+          || isMod());
+
+        allow create: if mayChat()
+          && chatMember(chatId)
+          && chatIsOpen(chatId)
+          && request.resource.data.senderId == uid()
+          && request.resource.data.type == 'text'
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 500
+          && !('attachment' in request.resource.data)
+          && !('mediaUrl' in request.resource.data);
+
+        allow update, delete: if isMod();
+      }
+    }
+
+    // ============================================================
+    // MODERASYONLU İLGİ ALANI ODALARI
+    // ============================================================
+    match /rooms/{roomId} {
+      allow read: if isActiveTeen() || isMod();
+      allow create, update, delete: if isMod();
+
+      match /messages/{messageId} {
+        allow read: if isActiveTeen() || isMod();
+        allow create: if mayChat()
+          && request.resource.data.senderId == uid()
+          && request.resource.data.type == 'text'
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 500;
+        allow update, delete: if isMod();
+      }
+    }
+
+    // ============================================================
+    // ŞİKAYETLER
+    // ============================================================
+    match /reports/{reportId} {
+      allow read: if isMod() || (signedIn() && resource.data.reporterId == uid());
+      allow create: if signedIn()
+        && request.resource.data.reporterId == uid()
+        && request.resource.data.status == 'pending'
+        && request.resource.data.reason is string;
+      allow update, delete: if isMod();
+    }
+
+    // ============================================================
+    // EBEVEYN BİLDİRİMLERİ / HAFTALIK RAPOR
+    // ============================================================
+    match /parentNotifications/{notifId} {
+      allow read: if isParent() && resource.data.parentUid == uid();
+      allow update: if isParent() && resource.data.parentUid == uid()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead']);
+      allow create, delete: if false; // sadece Functions
+    }
+
+    match /weeklyReports/{childId} {
+      allow read: if signedIn() && (uid() == childId || isLinkedParent(childId) || isMod());
+      allow read: if signedIn() && resource == null;
+      allow write: if false;
+    }
+
+    // ============================================================
+    // MODERASYON
+    // ============================================================
+    match /moderationActions/{actionId} {
+      allow read: if isMod();
+      allow write: if isMod();
+    }
+    match /moderationStats/{userId} {
+      allow read: if isMod() || uid() == userId;
+      allow write: if false;
+    }
+    match /config/{docId} {
+      allow read: if signedIn();
+      allow write: if isMod();
+    }
+
+    // Varsayılan: her şey kapalı
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

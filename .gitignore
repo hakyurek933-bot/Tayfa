@@ -1,0 +1,36 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+
+# Firebase / secrets
+firebase_options.dart
+serviceAccountKey.json
+**/google-services.json
+**/GoogleService-Info.plist
+.env
+.env.*
+!**/.env.example
+
+# Node (Cloud Functions)
+node_modules/
+functions/lib/
+functions/.env
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+npm-debug.log*
+
+# Vercel
+.vercel/

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ebeveyn Onayı — Tayfa</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<nav><div class="wrap"><a class="brand" href="/"><span class="logo">👋</span> Tayfa</a></div></nav>
+
+<main class="doc">
+<div class="wrap" style="max-width:620px">
+  <h1>Ebeveyn onayı</h1>
+  <p class="meta">Bir genç, sizin onayınızla Tayfa'ya katılmak istiyor.</p>
+
+  <div class="card" style="margin:26px 0">
+    <p style="font-size:14px;color:var(--muted);margin-bottom:10px">Onay kodun</p>
+    <div id="codeBox" style="font-size:34px;font-weight:900;letter-spacing:8px;color:var(--primary);text-align:center;padding:14px;background:var(--cloud);border-radius:14px">------</div>
+  </div>
+
+  <h2 style="font-size:19px;margin:26px 0 10px">Ne yapmalısınız?</h2>
+  <ol style="padding-left:20px;font-size:14.5px;color:#3c3c50;line-height:1.9">
+    <li>Tayfa uygulamasını indirin (yakında App Store / Google Play).</li>
+    <li>Kayıt ekranında <strong>Ebeveyn</strong> sekmesini seçin.</li>
+    <li>Bu e-postaya ait bir ebeveyn hesabı oluşturun.</li>
+    <li><strong>Ebeveyn Paneli → 6 haneli onay kodu</strong> alanına yukarıdaki kodu girin.</li>
+  </ol>
+
+  <div class="note">
+    Onay vermezseniz çocuğun hesabı <strong>hiçbir zaman aktif olmaz</strong> ve
+    hiçbir veri işlenmez. Onayı istediğiniz zaman panelden geri çekebilir ve
+    tüm verileri silebilirsiniz.
+  </div>
+
+  <h2 style="font-size:19px;margin:26px 0 10px">Tayfa nedir?</h2>
+  <p style="font-size:14.5px;color:#3c3c50">
+    14-16 yaş gençler için arkadaşlık uygulaması. Flört yok, fotoğraf yok, konum yok,
+    link yok. Yalnızca metin ve ortak ilgi alanına göre arkadaşlık.
+    Tüm mesajlar filtreden geçer, uyarılar size anında gelir.
+  </p>
+
+  <p style="margin-top:26px">
+    <a class="btn btn-primary" id="openBtn" href="#">Uygulamayı aç</a>
+    <a class="btn btn-ghost" href="index.html" style="margin-left:8px">Detaylar</a>
+  </p>
+</div>
+</main>
+
+<script>
+  const params = new URLSearchParams(location.search);
+  const code = params.get('code') || '';
+  const token = params.get('token') || '';
+
+  if (/^\d{6}$/.test(code)) {
+    document.getElementById('codeBox').textContent = code;
+    document.getElementById('openBtn').href = 'tayfa://onay?code=' + code;
+  }
+
+  document.getElementById('openBtn').addEventListener('click', function (e) {
+    // Uygulama yüklüyse deep link açılır; değilse kullanıcı sitede kalır.
+    setTimeout(() => {
+      document.getElementById('openBtn').textContent = 'Uygulama bulunamadı — kodu elle girin';
+    }, 1800);
+  });
+</script>
+
+</body>
+</html>
