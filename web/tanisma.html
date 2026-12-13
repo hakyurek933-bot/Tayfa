@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tanışma Rehberi — Tayfa</title>
+<meta name="description" content="Tayfa'da tanışma akışı: ortak ilgi alanı, hazır buzkıran cümleleri, oda kültürü ve güvenli ilk mesaj kuralları." />
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👋</text></svg>" />
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="logo">👋</span> Tayfa</a>
+    <ul>
+      <li><a href="index.html#nasil">Nasıl çalışır</a></li>
+      <li><a href="tanisma.html">Tanışma</a></li>
+      <li><a href="roller.html">Roller</a></li>
+      <li><a href="index.html#ebeveyn">Ebeveynler</a></li>
+      <li><a href="gizlilik.html">Gizlilik</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="doc">
+  <div class="wrap">
+    <h1>Tanışma Rehberi</h1>
+    <p class="meta">Tayfa'da tanışmak rastgele değil. Sırası belli.</p>
+
+    <div class="note">
+      Kural tek cümle: <strong>önce ortak nokta, sonra cümle, sonra arkadaşlık.</strong>
+      Yabancıya doğrudan özel mesaj atılamaz — bu bir tercih değil, sunucudaki kural.
+    </div>
+
+    <h2>1. Tanışma akışı</h2>
+    <div class="tl">
+      <div class="tl-item">
+        <h3>Ortak ilgi alanı bulunur</h3>
+        <p>Keşfet ekranı ±1 yaş farkındaki ve en az bir ilgi alanı ortak olan kişileri gösterir. Ortak nokta yoksa kart çıkmaz, mesaj da atılamaz.</p>
+      </div>
+      <div class="tl-item">
+        <h3>Buzkıran cümlesi seçilir</h3>
+        <p>Aşağıdaki araç ilgi alanına göre hazır bir açılış cümlesi verir. Hepsi kişisel bilgi istemeyen, cevaplanması kolay cümleler.</p>
+      </div>
+      <div class="tl-item">
+        <h3>Ortak odada görünürsün</h3>
+        <p>Aynı ilgi alanındaki odaya girip konuşmaya katılmak, özel mesajdan daha güvenli bir ilk adım. Oda herkese açık, davranış görünür.</p>
+      </div>
+      <div class="tl-item">
+        <h3>Arkadaşlık isteği gider</h3>
+        <p>İstek karşı tarafa ve — açıksa — ebeveyne düşer. Reddedilirsen tekrar gönderemezsin; ısrar yok.</p>
+      </div>
+      <div class="tl-item">
+        <h3>Birebir sohbet açılır</h3>
+        <p>İki taraf da arkadaş olduğunda ve <strong>iki ebeveyn de</strong> birebir mesaja izin verdiğinde özel sohbet açılır. Tek ebeveyn yeterli değil.</p>
+      </div>
+    </div>
+
+    <h2>2. Buzkıran aracı</h2>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:6px">
+      Bir ilgi alanı seç, sana güvenli bir açılış cümlesi versin. Hiçbir veri
+      gönderilmiyor, her şey bu sayfada çalışıyor.
+    </p>
+
+    <div class="ice">
+      <div class="pills" id="pills"></div>
+      <div class="ice-out" id="out">Yukarıdan bir ilgi alanı seç.</div>
+      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary" id="roll" type="button" style="border:0;cursor:pointer;font-family:inherit">Başka bir cümle</button>
+        <button class="btn btn-ghost" id="copy" type="button" style="border:0;cursor:pointer;font-family:inherit">Kopyala</button>
+      </div>
+    </div>
+
+    <h2>3. İyi ilk mesaj / kötü ilk mesaj</h2>
+    <div class="dd">
+      <div class="dd-col dd-yes">
+        <h3>Böyle yaz</h3>
+        <ul>
+          <li>"Oyun odasında gördüm, hangi oyunu oynuyorsun?"</li>
+          <li>"Bu kitabı okudun mu, sonu seni de şaşırttı mı?"</li>
+          <li>"Satrançta hangi açılışı seviyorsun?"</li>
+          <li>"Çizimde hangi kalemle çalışıyorsun?"</li>
+          <li>Kısa, tek soru, cevaplanabilir.</li>
+        </ul>
+      </div>
+      <div class="dd-col dd-no">
+        <h3>Böyle yazma</h3>
+        <ul>
+          <li>"Yaşın kaç, nerede oturuyorsun?"</li>
+          <li>"Instagram'ını ver."</li>
+          <li>"Buluşalım mı?"</li>
+          <li>"Seni çok sevdim, sevgilim olur musun?"</li>
+          <li>Aynı mesajı 10 kişiye kopyalamak.</li>
+        </ul>
+      </div>
+    </div>
+
+    <p style="margin-top:16px;font-size:13.5px;color:var(--muted)">
+      Sağdaki üç liste otomatik filtre tarafından engellenir ve ebeveyne bildirim
+      gider. Aynı mesajı çok kişiye göndermek de "toplu mesaj" olarak işaretlenir.
+    </p>
+
+    <h2>4. Sohbeti sürdürmenin üç kuralı</h2>
+    <ul>
+      <li><strong>Soru sor, sorgu yapma.</strong> Merak ettiğini sor; kimlik bilgisi isteme.</li>
+      <li><strong>Konu odada kalsın.</strong> Oyun, müzik, kitap, kod — sohbetin yakıtı bunlar.</li>
+      <li><strong>Cevap gelmiyorsa bırak.</strong> Israr, takip, hesap sorma yok. Sessizlik de bir cevaptır.</li>
+    </ul>
+
+    <h2>5. Bir şey ters giderse</h2>
+    <p>
+      Her mesajda ve profilde <strong>Şikayet et</strong> ve <strong>Engelle</strong> var.
+      Şikayet ettiğinde karşı taraf kimin şikayet ettiğini görmez. Engellediğin kişi
+      seni keşfette de göremez. Şikayetler moderasyon kuyruğuna düşer, filtreden
+      geçen mesajlarda ebeveynine anında bildirim gider.
+    </p>
+
+    <div class="note">
+      Tayfa bir <strong>arkadaşlık</strong> uygulamasıdır. Flört, sevgili bulma ve
+      romantik eşleşme yoktur; bu tür mesajlar filtreden geçmez. Fotoğraf, video,
+      link ve konum paylaşımı teknik olarak kapalıdır.
+    </div>
+
+    <p style="margin-top:26px">
+      <a class="btn btn-primary" href="roller.html">Rolleri gör →</a>
+      <a class="btn btn-ghost" href="kurallar.html" style="margin-left:8px">Topluluk kuralları</a>
+    </p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Tayfa © 2026</span>
+    <span>
+      <a href="index.html">Ana sayfa</a>
+      <a href="roller.html">Roller</a>
+      <a href="gizlilik.html">Gizlilik</a>
+      <a href="hesap-silme.html">Hesap silme</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+  const STARTERS = {
+    oyun: [
+      "Oyun odasında gördüm — şu aralar hangi oyunu oynuyorsun?",
+      "Tek oyunculu mu, arkadaşlarla mı oynamayı seviyorsun?",
+      "Oynadığın oyunda en sevdiğin bölüm hangisi?",
+      "Bir oyunu bitirince hemen yenisine mi geçersin?",
+      "Strateji mi, hız mı? Hangisi daha çok senin işin?"
+    ],
+    muzik: [
+      "Bu hafta en çok dinlediğin şarkı hangisi?",
+      "Bir şarkıyı sevmen için ilk 10 saniyesi yeter mi?",
+      "Çalma listende en eski şarkı hangisi?",
+      "Kulaklıkla mı, hoparlörle mi dinliyorsun?",
+      "Bir grubu ilk kez nasıl keşfettin?"
+    ],
+    spor: [
+      "Hangi sporu yapmayı seviyorsun, hangisini izlemeyi?",
+      "Antrenman sonrası en çok neye sevinirsin?",
+      "Favori takımını nasıl seçtin?",
+      "Sabah mı akşam mı antrenman?",
+      "Bir sporu sıfırdan öğrensen hangisi olurdu?"
+    ],
+    kitap: [
+      "Son okuduğun kitabın adı neydi?",
+      "Bir kitabı bırakmadan bitirenlerden misin?",
+      "Kurgu mu, gerçek hikâye mi daha çok sarıyor?",
+      "Kütüphane mi, ev mi — nerede okuyorsun?",
+      "Sana kitap okumayı sevdiren kitap hangisiydi?"
+    ],
+    cizim: [
+      "Çizim atölyesinde gördüm — hangi kalemle çalışıyorsun?",
+      "Önce taslak mı, direkt çizgi mi?",
+      "En çok neyi çizmeyi seviyorsun?",
+      "Bir çizimi bitince ne kadar bekleyip düzeltiyorsun?",
+      "Referans alarak mı, kafandan mı çiziyorsun?"
+    ],
+    kodlama: [
+      "Kod köşesinde gördüm — hangi dille başladın?",
+      "Şu aralar üzerinde çalıştığın küçük bir proje var mı?",
+      "Bir hatayı bulmak ne kadar sürüyor sende?",
+      "Oyun mu, site mi, küçük araç mı yazmayı seviyorsun?",
+      "Kod yazarken müzik açar mısın?"
+    ],
+    film: [
+      "Son izlediğin film neydi? (spoiler yok!)",
+      "Sinemada mı, evde mi izlemeyi seviyorsun?",
+      "Bir diziyi bitirmeden bırakabilir misin?",
+      "En sevdiğin sahne hangisi, neden?",
+      "Alt yazılı mı, dublajlı mı?"
+    ],
+    bilim: [
+      "Meraklılar odasında gördüm — en son neyi araştırdın?",
+      "Okulda en sevdiğin konu hangisi?",
+      "Bir deneyi evde yapmak ister miydin?",
+      "Uzay mı, deniz mi daha merak uyandırıcı?",
+      "Bir sorunun cevabını bulunca mı, ararken mi keyif alıyorsun?"
+    ],
+    uzay: [
+      "Gökyüzü odasında gördüm — teleskopla baktın mı hiç?",
+      "Mars mı, Ay mı? Hangisi daha ilginç?",
+      "Bir uzay görevi seçsen hangisine gitmek isterdin?",
+      "Gece gökyüzüne en son ne zaman baktın?",
+      "Bilim kurgu mu, gerçek astronomi mi?"
+    ],
+    anime: [
+      "Anime kulübünde gördüm — şu an ne izliyorsun?",
+      "Manga mı, anime mi önce?",
+      "Bir sezonu bir günde bitirdiğin oldu mu?",
+      "Altyazı mı, dublaj mı?",
+      "Sana animeleri sevdiren seri hangisiydi?"
+    ],
+    satranc: [
+      "Satranç masasında gördüm — hangi açılışı seviyorsun?",
+      "Hızlı maç mı, uzun maç mı?",
+      "Bulmaca çözmek mi, maç yapmak mı daha eğlenceli?",
+      "Kaç hamle ilerisini düşünüyorsun?",
+      "Nasıl öğrendin, kim öğretti?"
+    ],
+    hayvan: [
+      "Patili dostlar odasında gördüm — evcil hayvanın var mı?",
+      "Kedi mi, köpek mi, başka bir şey mi?",
+      "Sokak hayvanlarına mama veriyor musun?",
+      "Bir hayvanın adını sen koysan ne koyardın?",
+      "Doğa yürüyüşü mü, evde kucak mü?"
+    ]
+  };
+
+  const LABELS = {
+    oyun: "🎮 Oyun", muzik: "🎧 Müzik", spor: "⚽ Spor", kitap: "📚 Kitap",
+    cizim: "🎨 Çizim", kodlama: "💻 Kodlama", film: "🎬 Film", bilim: "🔬 Bilim",
+    uzay: "🚀 Uzay", anime: "🍥 Anime", satranc: "♟️ Satranç", hayvan: "🐾 Hayvan"
+  };
+
+  const pillsEl = document.getElementById("pills");
+  const outEl = document.getElementById("out");
+  const rollBtn = document.getElementById("roll");
+  const copyBtn = document.getElementById("copy");
+
+  let current = null;
+  let lastIndex = -1;
+
+  Object.keys(STARTERS).forEach((key) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "pill-btn";
+    b.textContent = LABELS[key];
+    b.dataset.key = key;
+    b.addEventListener("click", () => select(key, b));
+    pillsEl.appendChild(b);
+  });
+
+  function pick(key) {
+    const list = STARTERS[key];
+    let i = Math.floor(Math.random() * list.length);
+    if (list.length > 1 && i === lastIndex) i = (i + 1) % list.length;
+    lastIndex = i;
+    return list[i];
+  }
+
+  function show(key) {
+    outEl.textContent = pick(key);
+    outEl.classList.remove("fresh");
+    void outEl.offsetWidth;
+    outEl.classList.add("fresh");
+  }
+
+  function select(key, btn) {
+    current = key;
+    document.querySelectorAll(".pill-btn").forEach((el) => el.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    show(key);
+  }
+
+  rollBtn.addEventListener("click", () => {
+    if (!current) {
+      const first = document.querySelector(".pill-btn");
+      select("oyun", first);
+      return;
+    }
+    show(current);
+  });
+
+  copyBtn.addEventListener("click", async () => {
+    const text = outEl.textContent.trim();
+    if (!text || !current) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      copyBtn.textContent = "Kopyalandı ✓";
+      setTimeout(() => { copyBtn.textContent = "Kopyala"; }, 1400);
+    } catch (e) {
+      copyBtn.textContent = "Kopyalanamadı";
+      setTimeout(() => { copyBtn.textContent = "Kopyala"; }, 1400);
+    }
+  });
+</script>
+
+</body>
+</html>
