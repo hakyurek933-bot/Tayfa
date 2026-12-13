@@ -91,6 +91,16 @@
     position: relative;
   }
 
+  .card .pp {
+    width: 152px;
+    height: 152px;
+    border-radius: 50%;
+    border: 5px solid #fff;
+    box-shadow: 0 12px 30px rgba(0,0,0,.22);
+    display: block;
+    background: #fff;
+  }
+
   .card .badge-age {
     position: absolute;
     top: 14px;
@@ -274,6 +284,8 @@
       <li><a href="index.html#nasil">Nasıl çalışır</a></li>
       <li><a href="kaydir.html">Kaydır</a></li>
       <li><a href="tanisma.html">Tanışma</a></li>
+      <li><a href="hesap.html">Hesap</a></li>
+      <li><a href="dm.html">DM</a></li>
       <li><a href="oyunlar.html">Oyunlar</a></li>
       <li><a href="sesli.html">Sesli</a></li>
       <li><a href="roller.html">Roller</a></li>
@@ -340,6 +352,7 @@
   </div>
 </footer>
 
+<script src="avatars.js"></script>
 <script>
   const INTERESTS = {
     oyun: "🎮 Oyun", muzik: "🎧 Müzik", spor: "⚽ Spor", kitap: "📚 Kitap",
@@ -390,7 +403,7 @@
     const shared = p.i.filter(x => SHARED.includes(x));
     el.innerHTML = `
       <div class="top" style="background:linear-gradient(140deg,${p.g}22,${p.g}44)">
-        <span>${p.a}</span>
+        <img class="pp" src="${window.tayfaPP(p.n)}" alt="${p.n} hazır avatarı" />
         <span class="badge-age">${p.age} yaş</span>
         <span class="stamp like">ARKADAŞ</span>
         <span class="stamp nope">GEÇ</span>

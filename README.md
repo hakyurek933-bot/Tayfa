@@ -21,7 +21,7 @@ Stack: **Flutter** (iOS + Android) · **Firebase** (Auth, Firestore, Cloud Funct
 |---|---|
 | Yaş kapısı | Sadece 14-16 kabul. 13 ve altı / 17 ve üstü reddedilir (istemci + sunucu). |
 | Ebeveyn onayı | Ebeveyn e-postası → onay kodu/e-posta → ebeveyn kendi hesabını açar → eşleşir. Onaysız hesap **pasif**. |
-| Profil | Takma ad, hazır avatar, ilgi alanları, 160 karakter bio. Fotoğraf yükleme kapalı. |
+| Profil | Takma ad, hazır avatar, ilgi alanları, 160 karakter bio. Fotoğraf yükleme yok — web demosunda da aynı kural. |
 | Eşleştirme | ±1 yaş farkı + ortak ilgi alanı, sunucu tarafında. |
 | Sohbet | Odalar açık; birebir mesaj **iki ebeveyn de izin verirse**. Sadece metin. |
 | Filtre | Küfür, taciz, cinsel/flört, telefon, adres, okul, sosyal medya, link, dış platform. |
@@ -82,12 +82,17 @@ tayfa/
 │       ├── parent_panel_screen.dart
 │       └── moderator_screen.dart
 │
-├── web/                           # Vercel tanıtım sitesi + yasal sayfalar
+├── web/                           # Vercel tanıtım sitesi + canlı demolar + yasal sayfalar
 │   ├── index.html
+│   ├── kaydir.html                # kaydırarak tanışma demosu (hazır avatar pp)
+│   ├── hesap.html                 # kayıt/giriş + yaş kapısı + avatar seçimi + bio filtresi
+│   ├── dm.html                    # metin DM demosu: filtre + iki ebeveyn anahtarı, medya yok
+│   ├── tanisma.html · oyunlar.html · sesli.html · roller.html
 │   ├── gizlilik.html              # KVKK / gizlilik politikası
 │   ├── kurallar.html
 │   ├── hesap-silme.html           # mağaza zorunluluğu
 │   ├── onay.html                  # ebeveyn onay linki iniş sayfası
+│   ├── avatars.js                 # deterministik SVG hazır avatar üreteci (pp)
 │   └── style.css
 │
 └── docs/
@@ -130,7 +135,13 @@ Uzak depo zaten ekliyse `git remote set-url origin <url>` ile güncelle.
 
 Site **yayında**: <https://tayfa-three.vercel.app>
 
-Sayfalar: `/` · `/gizlilik.html` · `/kurallar.html` · `/hesap-silme.html` · `/onay.html`
+Sayfalar: `/` · `/kaydir.html` · `/hesap.html` · `/dm.html` · `/tanisma.html` ·
+`/oyunlar.html` · `/sesli.html` · `/roller.html` · `/gizlilik.html` ·
+`/kurallar.html` · `/hesap-silme.html` · `/onay.html`
+
+> Web demoları uygulamadaki güvenlik kurallarıyla birebir aynıdır: fotoğraf/video/dosya
+> yükleme yoktur, pp yalnızca hazır avatar, DM yalnızca metin. Yeni sayfa eklerken bu
+> kuralı bozma — `storage.rules` medyayı tamamen kapatır.
 
 `tayfa.vercel.app` başka bir hesap tarafından alınmış olduğu için proje
 `tayfa-three` adıyla yayınlandı. Kendi alan adını bağlamak istersen:
