@@ -1,4 +1,4 @@
-﻿# Tayfa — 14-16 Yaş Güvenli Arkadaşlık Uygulaması
+# Tayfa — 14-16 Yaş Güvenli Arkadaşlık Uygulaması
 
 **Tayfa**, 14, 15 ve 16 yaşındaki gençlerin **ebeveyn kontrolü** ve otomatik
 moderasyon altında, **ortak ilgi alanlarına göre arkadaş** edinebildiği mobil
@@ -9,6 +9,9 @@ uygulamadır.
 
 Stack: **Flutter** (iOS + Android) · **Firebase** (Auth, Firestore, Cloud Functions)
 · Arayüz tamamen **Türkçe**.
+
+**Canlı site:** <https://tayfa-three.vercel.app>
+**Depo:** <https://github.com/hakyurek933-bot/Tayfa>
 
 ---
 
@@ -44,6 +47,7 @@ tayfa/
 ├── functions/                     # Cloud Functions (TypeScript, Node 20, europe-west1)
 │   ├── package.json
 │   ├── tsconfig.json
+│   ├── .env.example
 │   └── src/
 │       ├── index.ts               # giriş noktası
 │       ├── callables.ts           # onay, eşleştirme, süre, dondur, sil, moderasyon
@@ -95,7 +99,7 @@ tayfa/
 
 ## 3. GitHub'a gönderme
 
-Bu klasörde `.git` zaten var. Terminalde (proje kökünde):
+Bu klasörde `.git` var ve `origin` ayarlı. İlk gönderim için:
 
 ```bash
 echo "# Tayfa" >> README.md
@@ -122,34 +126,33 @@ Uzak depo zaten ekliyse `git remote set-url origin <url>` ile güncelle.
 
 ---
 
-## 4. Vercel'de site yayınlama
+## 4. Vercel — canlı site
 
-Tanıtım sitesi `web/` klasöründe; Vercel ayarı kök `vercel.json` içinde
-(`outputDirectory: "web"`).
+Site **yayında**: <https://tayfa-three.vercel.app>
 
-**A) Panelden (en kolay)**
+Sayfalar: `/` · `/gizlilik.html` · `/kurallar.html` · `/hesap-silme.html` · `/onay.html`
+
+`tayfa.vercel.app` başka bir hesap tarafından alınmış olduğu için proje
+`tayfa-three` adıyla yayınlandı. Kendi alan adını bağlamak istersen:
+Vercel → Project → Settings → **Domains** → `tayfa.app` gibi bir alan adı ekle.
+
+**A) Panelden yeniden deploy**
 1. <https://vercel.com/new> → GitHub deposunu seç (`hakyurek933-bot/Tayfa`).
 2. Framework Preset: **Other**. Build Command: **boş**. Output Directory: **web**.
-3. Deploy → `https://tayfa.vercel.app` benzeri adres alırsın.
+3. Deploy.
 
 **B) CLI ile**
+
 ```bash
 npm i -g vercel
 vercel login
-vercel --prod
+cd web && vercel deploy --prod
 ```
 
-**C) Sadece web klasörünü ayrı proje yapmak istersen**
-```bash
-cd web
-vercel --prod
-```
-Bu durumda proje kökündeki `vercel.json` dosyasını sil (yoksa çift yapılandırma olur).
-
-Aldığın adresi Cloud Functions'a da bildir (onay e-postasındaki link için):
+Yayın adresi değişirse `functions/.env` içindeki `WEB_BASE_URL`'i güncelle ve
+fonksiyonları yeniden deploy et (onay e-postasındaki link buradan üretilir):
 
 ```bash
-# functions/.env  →  WEB_BASE_URL=https://senin-projen.vercel.app
 firebase deploy --only functions
 ```
 

@@ -126,7 +126,7 @@ firebase functions:secrets:set SENDGRID_API_KEY
 
 ```env
 MAIL_FROM=no-reply@tayfa.app
-WEB_BASE_URL=https://tayfa.vercel.app
+WEB_BASE_URL=https://tayfa-three.vercel.app
 ```
 
 `.env` `.gitignore`'da. `WEB_BASE_URL` Vercel adresinle değişecek.

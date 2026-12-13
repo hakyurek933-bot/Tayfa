@@ -72,7 +72,7 @@ class TayfaRules {
 
 /// Web sayfaları (mağaza başvurusu için zorunlu)
 class WebEndpoints {
-  static const String privacy = 'https://tayfa.vercel.app/gizlilik.html';
-  static const String terms = 'https://tayfa.vercel.app/kurallar.html';
-  static const String deleteAccount = 'https://tayfa.vercel.app/hesap-silme.html';
+  static const String privacy = 'https://tayfa-three.vercel.app/gizlilik.html';
+  static const String terms = 'https://tayfa-three.vercel.app/kurallar.html';
+  static const String deleteAccount = 'https://tayfa-three.vercel.app/hesap-silme.html';
 }

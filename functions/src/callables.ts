@@ -19,7 +19,7 @@ import { SENDGRID_API_KEY, sendMail, parentApprovalEmail } from './mail';
 import { notifyParent } from './triggers';
 
 const REGION = 'europe-west1';
-const WEB_BASE = process.env.WEB_BASE_URL || 'https://tayfa.vercel.app';
+const WEB_BASE = process.env.WEB_BASE_URL || 'https://tayfa-three.vercel.app';
 
 function db(): Firestore {
   return require('firebase-admin/firestore').getFirestore();
